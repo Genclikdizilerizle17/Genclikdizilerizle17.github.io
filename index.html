@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daha 17 - Orijinal Dizi & Film Platformu</title>
+<style>
+  body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0b0b0e; color: #ffffff; }
+  header { background: #111116; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f1f26; }
+  .logo { font-size: 26px; font-weight: bold; color: #e50914; letter-spacing: 1px; text-transform: uppercase; }
+  nav a { color: #ccc; text-decoration: none; margin-left: 25px; font-weight: 500; transition: 0.3s; }
+  nav a:hover { color: #e50914; }
+  .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+  .video-box { background: #14141a; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 1px solid #252530; }
+  .player-wrapper { position: relative; padding-bottom: 56.25%; height: 0; background: #000; }
+  .player-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+  .controls-bar { padding: 20px; background: #181820; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-bottom: 1px solid #252530; }
+  .ep-btn { background: #262630; color: #fff; border: 1px solid #383846; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+  .ep-btn:hover, .ep-btn.active { background: #e50914; border-color: #e50914; }
+  .info-section { padding: 25px; display: flex; gap: 25px; flex-wrap: wrap; }
+  .poster { width: 180px; height: 260px; background: #222; border-radius: 8px; object-fit: cover; border: 1px solid #333; }
+  .details { flex: 1; min-width: 280px; }
+  .details h1 { margin-top: 0; font-size: 28px; color: #fff; }
+  .tags { display: flex; gap: 10px; margin-bottom: 15px; }
+  .tag { background: #252530; padding: 4px 12px; border-radius: 20px; font-size: 13px; color: #aaa; }
+  .summary { line-height: 1.6; color: #d0d0d8; font-size: 15px; }
+  .comments-box { margin-top: 30px; background: #14141a; padding: 25px; border-radius: 12px; border: 1px solid #252530; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">DAHA 17 TV</div>
+  <nav>
+    <a href="#">Ana Sayfa</a>
+    <a href="#bolumler">Bölümler</a>
+    <a href="#yorumlar">Yorumlar</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="video-box" id="bolumler">
+    <div class="player-wrapper">
+      <iframe id="videoPlayer" src="" allowfullscreen></iframe>
+    </div>
+
+    <div class="controls-bar">
+      <span style="color:#888; margin-right:10px; font-weight:bold;">Bölüm Seç:</span>
+      <button class="ep-btn active" onclick="bolumDegistir('VIDEO_LINK_1', 'Daha 17 - 1. Bölüm', '1. bölüm özeti buraya gelecek.', this)">1. Bölüm</button>
+      <button class="ep-btn" onclick="bolumDegistir('VIDEO_LINK_2', 'Daha 17 - 2. Bölüm', '2. bölüm özeti buraya gelecek.', this)">2. Bölüm</button>
+    </div>
+
+    <div class="info-section">
+      <img src="https://placeholder.com" alt="Afiş" class="poster">
+      <div class="details">
+        <h1 id="bolumBaslik">Daha 17 - 1. Sezon 1. Bölüm</h1>
+        <div class="tags">
+          <span class="tag">2026</span>
+          <span class="tag">Gençlik / Dram</span>
+          <span class="tag">1080p Full HD</span>
+        </div>
+        <p class="summary" id="bolumOzet">
+         Aras, ailesini daha çok küçükken bir trafik kazasında kaybetmiş, yetiştirme yurdunda büyümüş bir gençtir. Kazadan sağ çıktığını ve bir aileye evlatlık verildiğini öğrendiği kardeşini yıllardır arayan Aras,
+kardeşinin nerede olduğuna dair isimsiz bir haber alır ve Bodrum’a doğru yola çıkar. Oraya vardığında, Bodrum’un en güçlü ailesi Akkayalar’la yolu kesişecektir. 
+Akkayaların sahibi olduğu Bodrum Eğitim Vakfı Lisesi’ne kaydı yapılan Aras, kardeşini bulma yolunda büyük sınavlardan geçecekk
+bu yolun daha en başında düşmanlıkların yanı sıra kalıcı dostluklar da edinecektir. Ancak kardeşine ulaşmasının o kadar kolay olmayacağını çok geçmeden acı bir şekilde anlayacaktır.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="comments-box" id="yorumlar">
+    <h3 style="margin-top:0;">İzleyici Yorumları</h3>
+    <div id="disqus_thread"></div>
+  </div>
+</div>
+
+<script>
+  function bolumDegistir(videoUrl, baslik, ozet, buton) {
+    document.getElementById('videoPlayer').src = videoUrl;
+    document.getElementById('bolumBaslik').innerText = baslik;
+    document.getElementById('bolumOzet').innerText = ozet;
+    let butonlar = document.querySelectorAll('.ep-btn');
+    butonlar.forEach(b => b.classList.remove('active'));
+    buton.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
