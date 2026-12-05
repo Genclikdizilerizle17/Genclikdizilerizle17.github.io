@@ -3,22 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daha 17 - Orijinal Dizi & Film Platformu</title>
+<title>Gençlik Dizileri TV - Orijinal Dizi & Film Platformu</title>
 <style>
+  * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0b0b0e; color: #ffffff; }
-  header { background: #111116; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f1f26; }
-  .logo { font-size: 26px; font-weight: bold; color: #e50914; letter-spacing: 1px; text-transform: uppercase; }
-  nav a { color: #ccc; text-decoration: none; margin-left: 25px; font-weight: 500; transition: 0.3s; }
-  nav a:hover { color: #e50914; }
-  .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+  header { background: #111116; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f1f26; position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 24px; font-weight: 800; color: #e50914; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+  .logo span { background: #e50914; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 14px; }
+  nav { display: flex; gap: 25px; }
+  nav a { color: #ccc; text-decoration: none; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.3s; }
+  nav a:hover, nav a.active { color: #e50914; }
+  .container { max-width: 1150px; margin: 30px auto; padding: 0 20px; }
+  
+  /* Ana Sayfa Vitrin Tasarımı */
+  .hero-banner { background: linear-gradient(to right, #0b0b0e 30%, rgba(11,11,14,0.6)), url('https://i.ibb.co/dwMtddfW/afi-daha-17.webp') center/cover; border-radius: 14px; padding: 50px 40px; margin-bottom: 40px; border: 1px solid #252530; }
+  .hero-badge { background: #e50914; color: white; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+  .hero-banner h1 { font-size: 42px; margin: 15px 0 10px 0; }
+  .hero-banner p { max-width: 550px; color: #ccc; line-height: 1.6; margin-bottom: 25px; }
+  .watch-now-btn { background: #e50914; color: #fff; border: none; padding: 14px 30px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+  .watch-now-btn:hover { background: #b20710; transform: scale(1.03); }
+
+  .section-title { font-size: 20px; margin-bottom: 20px; border-left: 4px solid #e50914; padding-left: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 25px; }
+  .card { background: #14141a; border-radius: 10px; overflow: hidden; border: 1px solid #252530; cursor: pointer; transition: 0.3s; }
+  .card:hover { transform: translateY(-6px); border-color: #e50914; box-shadow: 0 10px 25px rgba(229, 9, 20, 0.2); }
+  .card img { width: 100%; height: 280px; object-fit: cover; display: block; }
+  .card-body { padding: 14px; }
+  .card-title { font-weight: bold; font-size: 16px; margin: 0 0 6px 0; }
+  .card-meta { font-size: 12px; color: #888; display: flex; justify-content: space-between; }
+
+  /* İzleme Ekranı Tasarımı */
+  #watchSection { display: none; }
+  .back-btn { background: #1f1f28; color: #fff; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-bottom: 20px; font-weight: bold; }
+  .back-btn:hover { background: #e50914; border-color: #e50914; }
   .video-box { background: #14141a; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 1px solid #252530; }
   .player-wrapper { position: relative; padding-bottom: 56.25%; height: 0; background: #000; }
   .player-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
   .controls-bar { padding: 20px; background: #181820; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-bottom: 1px solid #252530; }
-  .ep-btn { background: #262630; color: #fff; border: 1px solid #383846; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+  .ep-btn { background: #262630; color: #fff; border: 1px solid #383846; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
   .ep-btn:hover, .ep-btn.active { background: #e50914; border-color: #e50914; }
   .info-section { padding: 25px; display: flex; gap: 25px; flex-wrap: wrap; }
-  .poster { width: 180px; height: 260px; background: #222; border-radius: 8px; object-fit: cover; border: 1px solid #333; }
+  .poster { width: 180px; height: 260px; border-radius: 8px; object-fit: cover; border: 1px solid #333; }
   .details { flex: 1; min-width: 280px; }
   .details h1 { margin-top: 0; font-size: 28px; color: #fff; }
   .tags { display: flex; gap: 10px; margin-bottom: 15px; }
@@ -30,59 +55,96 @@
 <body>
 
 <header>
-  <div class="logo">DAHA 17 TV</div>
+  <div class="logo" onclick="anaSayfaAc()">GENÇLİK DİZİLERİ <span>TV</span></div>
   <nav>
-    <a href="#">Ana Sayfa</a>
-    <a href="#bolumler">Bölümler</a>
-    <a href="#yorumlar">Yorumlar</a>
+    <a onclick="anaSayfaAc()" id="navAna" class="active">Ana Sayfa</a>
+    <a onclick="anaSayfaAc()" id="navDizi">Diziler</a>
+    <a onclick="alert('Yakında yeni sinema filmleri eklenecektir!')">Filmler</a>
   </nav>
 </header>
 
 <div class="container">
-  <div class="video-box" id="bolumler">
-    <div class="player-wrapper">
-      <iframe id="videoPlayer" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  <!-- ANA SAYFA VİTRİNİ -->
+  <div id="homeSection">
+    <div class="hero-banner">
+      <span class="hero-badge">Öne Çıkan Yapım</span>
+      <h1>Daha 17</h1>
+      <p>Ailesini küçük yaşta kaybeden Aras, sağ kurtulan kardeşinin izini sürerek Bodrum'a gider. Burada ülkenin en güçlü ailelerinden Akkayalar ile yolu kesişecek ve hayatı tamamen değişecektir.</p>
+      <button class="watch-now-btn" onclick="izlemeAc()">▶ Hemen İzle (1. Bölüm)</button>
     </div>
 
-    <div class="controls-bar">
-      <span style="color:#888; margin-right:10px; font-weight:bold;">Bölüm Seç:</span>
-      <button class="ep-btn active" onclick="bolumOynat('17200948710091', 'Daha 17 - 1. Sezon 1. Bölüm', 'Aras, ailesini daha çok küçükken bir trafik kazasında kaybetmiş, yetiştirme yurdunda büyümüş bir gençtir. Kazadan sağ çıktığını ve bir aileye evlatlık verildiğini öğrendiği kardeşini yıllardır arayan Aras, kardeşinin nerede olduğuna dair isimsiz bir haber alır ve Bodrum\'a doğru yola çıkar. Oraya vardığında, Bodrum\'un en güçlü ailesi Akkayalar\'la yolu kesişecektir. Akkayaların sahibi olduğu Bodrum Eğitim Vakfı Lisesi\'ne kaydı yapılan Aras, kardeşini bulma yolunda büyük sınavlardan geçecek; bu yolun daha en başında düşmanlıkların yanı sıra kalıcı dostluklar da edinecektir. Ancak kardeşine ulaşmasının o kadar kolay olmayacağını çok geçmeden acı bir şekilde anlayacaktır.', this)">1. Bölüm</button>
-    </div>
-
-    <div class="info-section">
-      <img src="https://placeholder.com" alt="Afiş" class="poster">
-      <div class="details">
-        <h1 id="bolumBaslik">Daha 17 - 1. Sezon 1. Bölüm</h1>
-        <div class="tags">
-          <span class="tag">2026</span>
-          <span class="tag">Gençlik / Dram</span>
-          <span class="tag">1080p Full HD</span>
+    <h2 class="section-title">Popüler Diziler</h2>
+    <div class="grid">
+      <div class="card" onclick="izlemeAc()">
+        <img src="https://i.ibb.co/dwMtddfW/afi-daha-17.webp" alt="Daha 17 Afiş">
+        <div class="card-body">
+          <div class="card-title">Daha 17</div>
+          <div class="card-meta"><span>1. Sezon</span><span>1080p HD</span></div>
         </div>
-        <p class="summary" id="bolumOzet">
-          Aras, ailesini daha çok küçükken bir trafik kazasında kaybetmiş, yetiştirme yurdunda büyümüş bir gençtir. Kazadan sağ çıktığını ve bir aileye evlatlık verildiğini öğrendiği kardeşini yıllardır arayan Aras, kardeşinin nerede olduğuna dair isimsiz bir haber alır ve Bodrum'a doğru yola çıkar. Oraya vardığında, Bodrum'un en güçlü ailesi Akkayalar'la yolu kesişecektir. Akkayaların sahibi olduğu Bodrum Eğitim Vakfı Lisesi'ne kaydı yapılan Aras, kardeşini bulma yolunda büyük sınavlardan geçecek; bu yolun daha en başında düşmanlıkların yanı sıra kalıcı dostluklar da edinecektir. Ancak kardeşine ulaşmasının o kadar kolay olmayacağını çok geçmeden acı bir şekilde anlayacaktır.
-        </p>
       </div>
     </div>
   </div>
 
-  <div class="comments-box" id="yorumlar">
-    <h3 style="margin-top:0;">İzleyici Yorumları</h3>
-    <div id="disqus_thread"></div>
+  <!-- İZLEME EKRANI -->
+  <div id="watchSection">
+    <button class="back-btn" onclick="anaSayfaAc()">← Ana Sayfaya Dön</button>
+    <div class="video-box">
+      <div class="player-wrapper">
+        <iframe id="videoPlayer" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      </div>
+
+      <div class="controls-bar" id="bolumListesi">
+        <span style="color:#888; margin-right:10px; font-weight:bold;">Bölümler:</span>
+        <button class="ep-btn active" onclick="bolumOynat('17200948710091', 'Daha 17 - 1. Sezon 1. Bölüm', 'Aras, ailesini daha çok küçükken bir trafik kazasında kaybetmiş, yetiştirme yurdunda büyümüş bir gençtir. Kazadan sağ çıktığını ve bir aileye evlatlık verildiğini öğrendiği kardeşini yıllardır arayan Aras, kardeşinin nerede olduğuna dair isimsiz bir haber alır ve Bodrum\'a doğru yola çıkar. Oraya vardığında, Bodrum\'un en güçlü ailesi Akkayalar\'la yolu kesişecektir. Akkayaların sahibi olduğu Bodrum Eğitim Vakfı Lisesi\'ne kaydı yapılan Aras, kardeşini bulma yolunda büyük sınavlardan geçecek; bu yolun daha en başında düşmanlıkların yanı sıra kalıcı dostluklar da edinecektir. Ancak kardeşine ulaşmasının o kadar kolay olmayacağını çok geçmeden acı bir şekilde anlayacaktır.', this)">1. Bölüm</button>
+      </div>
+
+      <div class="info-section">
+        <img src="https://i.ibb.co/dwMtddfW/afi-daha-17.webp" alt="Daha 17 Afiş" class="poster">
+        <div class="details">
+          <h1 id="bolumBaslik">Daha 17 - 1. Sezon 1. Bölüm</h1>
+          <div class="tags">
+            <span class="tag">2026</span>
+            <span class="tag">Gençlik / Dram</span>
+            <span class="tag">1080p Full HD</span>
+          </div>
+          <p class="summary" id="bolumOzet">
+            Aras, ailesini daha çok küçükken bir trafik kazasında kaybetmiş, yetiştirme yurdunda büyümüş bir gençtir. Kazadan sağ çıktığını ve bir aileye evlatlık verildiğini öğrendiği kardeşini yıllardır arayan Aras, kardeşinin nerede olduğuna dair isimsiz bir haber alır ve Bodrum'a doğru yola çıkar. Oraya vardığında, Bodrum'un en güçlü ailesi Akkayalar'la yolu kesişecektir. Akkayaların sahibi olduğu Bodrum Eğitim Vakfı Lisesi'ne kaydı yapılan Aras, kardeşini bulma yolunda büyük sınavlardan geçecek; bu yolun daha en başında düşmanlıkların yanı sıra kalıcı dostluklar da edinecektir. Ancak kardeşine ulaşmasının o kadar kolay olmayacağını çok geçmeden acı bir şekilde anlayacaktır.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="comments-box">
+      <h3 style="margin-top:0;">İzleyici Yorumları</h3>
+      <div id="disqus_thread"></div>
+    </div>
   </div>
 </div>
 
 <script>
+  const videoBase = 'https://' + 'ok.ru' + '/videoembed/';
+
+  function anaSayfaAc() {
+    document.getElementById('homeSection').style.display = 'block';
+    document.getElementById('watchSection').style.display = 'none';
+    document.getElementById('videoPlayer').src = '';
+  }
+
+  function izlemeAc() {
+    document.getElementById('homeSection').style.display = 'none';
+    document.getElementById('watchSection').style.display = 'block';
+    document.getElementById('videoPlayer').src = videoBase + '17200948710091';
+    window.scrollTo(0, 0);
+  }
+
   function bolumOynat(videoId, baslik, ozet, buton) {
-    document.getElementById('videoPlayer').src = 'https://ok.ru/videoembed/' + videoId;
+    document.getElementById('videoPlayer').src = videoBase + videoId;
     document.getElementById('bolumBaslik').innerText = baslik;
     document.getElementById('bolumOzet').innerText = ozet;
     let butonlar = document.querySelectorAll('.ep-btn');
     butonlar.forEach(b => b.classList.remove('active'));
     buton.classList.add('active');
   }
-  window.onload = function() {
-    document.getElementById('videoPlayer').src = 'https://ok.ru/videoembed/17200948710091';
-  };
 </script>
 
 </body>
