@@ -41,12 +41,12 @@
 <div class="container">
   <div class="video-box" id="bolumler">
     <div class="player-wrapper">
-      <iframe id="videoPlayer" src="https://ok.ru" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <iframe id="videoPlayer" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
 
     <div class="controls-bar">
       <span style="color:#888; margin-right:10px; font-weight:bold;">Bölüm Seç:</span>
-      <button class="ep-btn active" onclick="bolumDegistir('https://ok.ru', 'Daha 17 - 1. Sezon 1. Bölüm', 'Aras, ailesini daha çok küçükken bir trafik kazasında kaybetmiş, yetiştirme yurdunda büyümüş bir gençtir. Kazadan sağ çıktığını ve bir aileye evlatlık verildiğini öğrendiği kardeşini yıllardır arayan Aras, kardeşinin nerede olduğuna dair isimsiz bir haber alır ve Bodrum\'a doğru yola çıkar. Oraya vardığında, Bodrum\'un en güçlü ailesi Akkayalar\'la yolu kesişecektir. Akkayaların sahibi olduğu Bodrum Eğitim Vakfı Lisesi\'ne kaydı yapılan Aras, kardeşini bulma yolunda büyük sınavlardan geçecek; bu yolun daha en başında düşmanlıkların yanı sıra kalıcı dostluklar da edinecektir. Ancak kardeşine ulaşmasının o kadar kolay olmayacağını çok geçmeden acı bir şekilde anlayacaktır.', this)">1. Bölüm</button>
+      <button class="ep-btn active" onclick="bolumOynat('17200948710091', 'Daha 17 - 1. Sezon 1. Bölüm', 'Aras, ailesini daha çok küçükken bir trafik kazasında kaybetmiş, yetiştirme yurdunda büyümüş bir gençtir. Kazadan sağ çıktığını ve bir aileye evlatlık verildiğini öğrendiği kardeşini yıllardır arayan Aras, kardeşinin nerede olduğuna dair isimsiz bir haber alır ve Bodrum\'a doğru yola çıkar. Oraya vardığında, Bodrum\'un en güçlü ailesi Akkayalar\'la yolu kesişecektir. Akkayaların sahibi olduğu Bodrum Eğitim Vakfı Lisesi\'ne kaydı yapılan Aras, kardeşini bulma yolunda büyük sınavlardan geçecek; bu yolun daha en başında düşmanlıkların yanı sıra kalıcı dostluklar da edinecektir. Ancak kardeşine ulaşmasının o kadar kolay olmayacağını çok geçmeden acı bir şekilde anlayacaktır.', this)">1. Bölüm</button>
     </div>
 
     <div class="info-section">
@@ -72,14 +72,17 @@
 </div>
 
 <script>
-  function bolumDegistir(videoUrl, baslik, ozet, buton) {
-    document.getElementById('videoPlayer').src = videoUrl;
+  function bolumOynat(videoId, baslik, ozet, buton) {
+    document.getElementById('videoPlayer').src = 'https://ok.ru' + videoId;
     document.getElementById('bolumBaslik').innerText = baslik;
     document.getElementById('bolumOzet').innerText = ozet;
     let butonlar = document.querySelectorAll('.ep-btn');
     butonlar.forEach(b => b.classList.remove('active'));
     buton.classList.add('active');
   }
+  window.onload = function() {
+    document.getElementById('videoPlayer').src = 'https://ok.ru';
+  };
 </script>
 
 </body>
