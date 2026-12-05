@@ -168,8 +168,9 @@
       document.getElementById('loginBox').style.display = 'none';
       document.getElementById('commentForm').style.display = 'block';
       document.getElementById('userInfo').style.display = 'flex';
-      document.getElementById('userPhoto').src = user.photoURL;
-      document.getElementById('userName').innerText = user.displayName;
+          const yoneticiMi = (user.email.toLowerCase() === "saniyesarikaya48@gmail.com");
+      document.getElementById('userPhoto').src = yoneticiMi ? "https://ibb.co" : user.photoURL;
+      document.getElementById('userName').innerText = yoneticiMi ? "Yönetici" : user.displayName;
     } else {
       document.getElementById('loginBox').style.display = 'block';
       document.getElementById('commentForm').style.display = 'none';
@@ -182,7 +183,7 @@
     if (!metin || !aktifKullanici) return;
     await addDoc(collection(db, "yorumlar"), {
       uid: aktifKullanici.uid,
-      ad: aktifKullanici.displayName,
+      ad: (aktifKullanici.email.toLowerCase() === "saniyesarikaya48@gmail.com") ? "Yönetici" : aktifKullanici.displayName,
       foto: aktifKullanici.photoURL,
       metin: metin,
       like: 0,
@@ -218,8 +219,8 @@
         <div style="background:#1a1a22; border:1px solid #282834; border-radius:10px; padding:15px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <div style="display:flex; align-items:center; gap:10px;">
-              <img src="${y.foto}" style="width:28px; height:28px; border-radius:50%;">
-              <strong style="color:#e50914; font-size:14px;">${y.ad}</strong>
+                           <img src="${y.ad === 'Yönetici' ? 'https://' + 'i.ibb.co/PZ7DSSRh/logo.png' : y.foto}" style="width:28px; height:28px; border-radius:50%;">
+              <strong style="color:#e50914; font-size:14px;">${y.ad === "Yönetici" ? 'Yönetici <span style="background:#e50914; color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:6px;">ADMIN</span>' : y.ad}</strong>
             </div>
             ${silButonu}
           </div>
