@@ -73,7 +73,7 @@
 
 <script>
   function bolumOynat(videoId, baslik, ozet, buton) {
-    document.getElementById('videoPlayer').src = 'https://ok.ru' + videoId;
+    document.getElementById('videoPlayer').src = 'https://ok.ru/videoembed/' + videoId;
     document.getElementById('bolumBaslik').innerText = baslik;
     document.getElementById('bolumOzet').innerText = ozet;
     let butonlar = document.querySelectorAll('.ep-btn');
@@ -81,7 +81,7 @@
     buton.classList.add('active');
   }
   window.onload = function() {
-    document.getElementById('videoPlayer').src = 'https://ok.ru';
+    document.getElementById('videoPlayer').src = 'https://ok.ru/videoembed/17200948710091';
   };
 </script>
 
