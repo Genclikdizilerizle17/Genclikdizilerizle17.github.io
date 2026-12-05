@@ -137,12 +137,11 @@
 
       <div id="commentsList"></div>
     </div>
-
-<script type="module">
+ <script type="module">
   const cdn = "https://www.gstatic" + ".com/firebasejs/10.8.0/";
   const { initializeApp } = await import(cdn + "firebase-app.js");
   const { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
-  const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, increment, serverTimestamp } = await import(cdn + "firebase-firestore.js");
+  const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, increment, serverTimestamp, arrayUnion } = await import(cdn + "firebase-firestore.js");
 
   const firebaseConfig = {
     apiKey: "AIzaSyCT7XXaJUtqZ6sEqdOX272LJMzONLdsFjo",
@@ -158,6 +157,8 @@
   const db = getFirestore(app);
   const provider = new GoogleAuthProvider();
   let aktifKullanici = null;
+  const adminEmail = "saniyesarikaya48@gmail.com";
+  const adminLogo = "https://" + "i.ibb.co/PZ7DSSRh/logo.png";
 
   window.googleGiris = () => signInWithPopup(auth, provider).catch(e => alert("Giriş hatası: " + e.message));
   window.cikisYap = () => signOut(auth);
@@ -165,11 +166,11 @@
   onAuthStateChanged(auth, (user) => {
     aktifKullanici = user;
     if (user) {
+      const yoneticiMi = (user.email.toLowerCase() === adminEmail);
       document.getElementById('loginBox').style.display = 'none';
       document.getElementById('commentForm').style.display = 'block';
       document.getElementById('userInfo').style.display = 'flex';
-          const yoneticiMi = (user.email.toLowerCase() === "saniyesarikaya48@gmail.com");
-      document.getElementById('userPhoto').src = yoneticiMi ? "https://ibb.co" : user.photoURL;
+      document.getElementById('userPhoto').src = yoneticiMi ? adminLogo : user.photoURL;
       document.getElementById('userName').innerText = yoneticiMi ? "Yönetici" : user.displayName;
     } else {
       document.getElementById('loginBox').style.display = 'block';
@@ -181,16 +182,40 @@
   window.yorumGonder = async () => {
     const metin = document.getElementById('commentInput').value.trim();
     if (!metin || !aktifKullanici) return;
+    const yoneticiMi = (aktifKullanici.email.toLowerCase() === adminEmail);
     await addDoc(collection(db, "yorumlar"), {
       uid: aktifKullanici.uid,
-      ad: (aktifKullanici.email.toLowerCase() === "saniyesarikaya48@gmail.com") ? "Yönetici" : aktifKullanici.displayName,
-      foto: aktifKullanici.photoURL,
+      ad: yoneticiMi ? "Yönetici" : aktifKullanici.displayName,
+      foto: yoneticiMi ? adminLogo : aktifKullanici.photoURL,
       metin: metin,
       like: 0,
       dislike: 0,
+      yanitlar: [],
       tarih: serverTimestamp()
     });
     document.getElementById('commentInput').value = '';
+  };
+
+  window.yanitKutusuAc = (id) => {
+    if (!aktifKullanici) return alert("Yanıt yazmak için lütfen önce Google ile giriş yapın.");
+    const kutu = document.getElementById('replyBox-' + id);
+    kutu.style.display = kutu.style.display === 'none' ? 'block' : 'none';
+  };
+
+  window.yanitGonder = async (id) => {
+    const input = document.getElementById('replyInput-' + id);
+    const metin = input.value.trim();
+    if (!metin || !aktifKullanici) return;
+    const yoneticiMi = (aktifKullanici.email.toLowerCase() === adminEmail);
+    await updateDoc(doc(db, "yorumlar", id), {
+      yanitlar: arrayUnion({
+        uid: aktifKullanici.uid,
+        ad: yoneticiMi ? "Yönetici" : aktifKullanici.displayName,
+        foto: yoneticiMi ? adminLogo : aktifKullanici.photoURL,
+        metin: metin
+      })
+    });
+    input.value = '';
   };
 
   window.tepkiVer = async (id, tur) => {
@@ -199,7 +224,7 @@
   };
 
   window.yorumSil = async (id) => {
-    if (confirm("Bu yorumu silmek istediğinize emin misiniz?")) {
+    if (confirm("Bu yorumu ve altındaki yanıtları silmek istediğinize emin misiniz?")) {
       await deleteDoc(doc(db, "yorumlar", id));
     }
   };
@@ -213,28 +238,45 @@
     }
     liste.innerHTML = snapshot.docs.map(d => {
       const y = d.data();
-      const silButonu = (aktifKullanici && (aktifKullanici.uid === y.uid || aktifKullanici.email.toLowerCase() === "saniyesarikaya48@gmail.com"))
+      const silButonu = (aktifKullanici && (aktifKullanici.uid === y.uid || aktifKullanici.email.toLowerCase() === adminEmail))
         ? `<button onclick="yorumSil('${d.id}')" style="background:transparent; color:#ff4d56; border:none; cursor:pointer; font-size:12px;">Sil ✕</button>` : '';
+      
+      const yanitlarHtml = (y.yanitlar || []).map(yn => `
+        <div style="margin-top:10px; margin-left:28px; padding:10px 14px; background:#14141a; border-left:2px solid #e50914; border-radius:6px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+            <img src="${yn.ad === 'Yönetici' ? adminLogo : yn.foto}" style="width:22px; height:22px; border-radius:50%;">
+            <strong style="color:#e50914; font-size:13px;">${yn.ad === 'Yönetici' ? 'Yönetici <span style="background:#e50914; color:#fff; font-size:9px; padding:1px 5px; border-radius:3px; margin-left:4px;">ADMIN</span>' : yn.ad}</strong>
+          </div>
+          <p style="margin:0; color:#d0d0d8; font-size:13px;">${yn.metin}</p>
+        </div>
+      `).join('');
+
       return `
         <div style="background:#1a1a22; border:1px solid #282834; border-radius:10px; padding:15px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <div style="display:flex; align-items:center; gap:10px;">
-                           <img src="${y.ad === 'Yönetici' ? 'https://' + 'i.ibb.co/PZ7DSSRh/logo.png' : y.foto}" style="width:28px; height:28px; border-radius:50%;">
-              <strong style="color:#e50914; font-size:14px;">${y.ad === "Yönetici" ? 'Yönetici <span style="background:#e50914; color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:6px;">ADMIN</span>' : y.ad}</strong>
+              <img src="${y.ad === 'Yönetici' ? adminLogo : y.foto}" style="width:28px; height:28px; border-radius:50%;">
+              <strong style="color:#e50914; font-size:14px;">${y.ad === 'Yönetici' ? 'Yönetici <span style="background:#e50914; color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:6px;">ADMIN</span>' : y.ad}</strong>
             </div>
             ${silButonu}
           </div>
           <p style="margin:0 0 12px 0; color:#e0e0e8; font-size:14px; line-height:1.5;">${y.metin}</p>
-          <div style="display:flex; gap:12px;">
+          <div style="display:flex; gap:12px; align-items:center;">
             <button onclick="tepkiVer('${d.id}', 'like')" style="background:#24242e; color:#ccc; border:1px solid #333; border-radius:6px; padding:4px 12px; cursor:pointer; font-size:12px;">👍 ${y.like || 0}</button>
             <button onclick="tepkiVer('${d.id}', 'dislike')" style="background:#24242e; color:#ccc; border:1px solid #333; border-radius:6px; padding:4px 12px; cursor:pointer; font-size:12px;">👎 ${y.dislike || 0}</button>
+            <button onclick="yanitKutusuAc('${d.id}')" style="background:transparent; color:#aaa; border:none; cursor:pointer; font-size:12px; font-weight:bold;">Yanıtla ↩</button>
           </div>
+          <div id="replyBox-${d.id}" style="display:none; margin-top:12px; margin-left:28px;">
+            <input type="text" id="replyInput-${d.id}" placeholder="Yanıtınızı yazın..." style="width:75%; background:#1e1e26; color:#fff; border:1px solid #333340; border-radius:6px; padding:8px; font-size:13px;">
+            <button onclick="yanitGonder('${d.id}')" style="background:#e50914; color:#fff; border:none; border-radius:6px; padding:8px 14px; font-weight:bold; cursor:pointer; font-size:12px; margin-left:6px;">Gönder</button>
+          </div>
+          ${yanitlarHtml}
         </div>
       `;
     }).join('');
   });
 </script>
-</div>
+
 <script>
   const videoBase = 'https://' + 'ok.ru' + '/videoembed/';
 
