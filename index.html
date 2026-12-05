@@ -113,25 +113,126 @@
         </div>
       </div>
     </div>
+     <div class="comments-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h3 style="margin:0;">İzleyici Yorumları</h3>
+        <div id="userInfo" style="display:none; align-items:center; gap:10px;">
+          <img id="userPhoto" src="" style="width:30px; height:30px; border-radius:50%;">
+          <span id="userName" style="font-size:14px; font-weight:bold; color:#fff;"></span>
+          <button onclick="cikisYap()" style="background:#262630; color:#ccc; border:1px solid #383846; padding:5px 10px; border-radius:5px; cursor:pointer; font-size:12px;">Çıkış</button>
+        </div>
+      </div>
 
-    <div class="comments-box">
-  <script src="https://giscus.app/client.js"
-        data-repo="Genclikdizilerizle17/Genclikdizilerizle17.github.io"
-        data-repo-id="R_kgDOWHyXyQ"
-        data-category="Announcements"
-        data-category-id="DIC_kwDOWHyXyc4DMvYJ"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="bottom"
-        data-theme="noborder_dark"
-        data-lang="tr"
-        crossorigin="anonymous"
-        async>
-</script>
+      <div id="loginBox" style="text-align:center; padding:20px; background:#1a1a22; border-radius:10px; border:1px solid #282834; margin-bottom:20px;">
+        <p style="margin:0 0 12px 0; color:#aaa; font-size:14px;">Yorum yapmak ve beğenmek için Google hesabınızla tek tıkla giriş yapın.</p>
+        <button onclick="googleGiris()" style="background:#e50914; color:#fff; border:none; padding:12px 24px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:14px;">Google ile Giriş Yap</button>
+      </div>
+
+      <div id="commentForm" style="display:none; margin-bottom:20px;">
+        <textarea id="commentInput" rows="3" placeholder="Bölüm hakkındaki düşüncelerinizi yazın..." style="width:100%; background:#1e1e26; color:#fff; border:1px solid #333340; border-radius:8px; padding:12px; font-family:inherit; margin-bottom:10px;"></textarea>
+        <div style="text-align:right;">
+          <button onclick="yorumGonder()" style="background:#e50914; color:#fff; border:none; padding:10px 24px; border-radius:6px; font-weight:bold; cursor:pointer;">Yorumu Gönder</button>
+        </div>
+      </div>
+
+      <div id="commentsList"></div>
     </div>
-  </div>
+
+<script type="module">
+  const cdn = "https://www.gstatic" + ".com/firebasejs/10.8.0/";
+  const { initializeApp } = await import(cdn + "firebase-app.js");
+  const { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
+  const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, increment, serverTimestamp } = await import(cdn + "firebase-firestore.js");
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCT7XXaJUtqZ6sEqdOX272LJMzONLdsFjo",
+    authDomain: "daha17-tv." + "firebaseapp.com",
+    projectId: "daha17-tv",
+    storageBucket: "daha17-tv.firebasestorage.app",
+    messagingSenderId: "289363899224",
+    appId: "1:289363899224:web:e30ddff48f5b48a3eeab2d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+  let aktifKullanici = null;
+
+  window.googleGiris = () => signInWithPopup(auth, provider).catch(e => alert("Giriş hatası: " + e.message));
+  window.cikisYap = () => signOut(auth);
+
+  onAuthStateChanged(auth, (user) => {
+    aktifKullanici = user;
+    if (user) {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('commentForm').style.display = 'block';
+      document.getElementById('userInfo').style.display = 'flex';
+      document.getElementById('userPhoto').src = user.photoURL;
+      document.getElementById('userName').innerText = user.displayName;
+    } else {
+      document.getElementById('loginBox').style.display = 'block';
+      document.getElementById('commentForm').style.display = 'none';
+      document.getElementById('userInfo').style.display = 'none';
+    }
+  });
+
+  window.yorumGonder = async () => {
+    const metin = document.getElementById('commentInput').value.trim();
+    if (!metin || !aktifKullanici) return;
+    await addDoc(collection(db, "yorumlar"), {
+      uid: aktifKullanici.uid,
+      ad: aktifKullanici.displayName,
+      foto: aktifKullanici.photoURL,
+      metin: metin,
+      like: 0,
+      dislike: 0,
+      tarih: serverTimestamp()
+    });
+    document.getElementById('commentInput').value = '';
+  };
+
+  window.tepkiVer = async (id, tur) => {
+    if (!aktifKullanici) return alert("Beğenmek için lütfen önce Google ile giriş yapın.");
+    await updateDoc(doc(db, "yorumlar", id), { [tur]: increment(1) });
+  };
+
+  window.yorumSil = async (id) => {
+    if (confirm("Bu yorumu silmek istediğinize emin misiniz?")) {
+      await deleteDoc(doc(db, "yorumlar", id));
+    }
+  };
+
+  const q = query(collection(db, "yorumlar"), orderBy("tarih", "desc"));
+  onSnapshot(q, (snapshot) => {
+    const liste = document.getElementById('commentsList');
+    if (snapshot.empty) {
+      liste.innerHTML = '<p style="color:#777; font-size:14px; text-align:center;">Henüz yorum yapılmamış. İlk yorumu sen yap!</p>';
+      return;
+    }
+    liste.innerHTML = snapshot.docs.map(d => {
+      const y = d.data();
+      const silButonu = (aktifKullanici && (aktifKullanici.uid === y.uid || aktifKullanici.email.toLowerCase() === "saniyesarikaya48@gmail.com"))
+        ? `<button onclick="yorumSil('${d.id}')" style="background:transparent; color:#ff4d56; border:none; cursor:pointer; font-size:12px;">Sil ✕</button>` : '';
+      return `
+        <div style="background:#1a1a22; border:1px solid #282834; border-radius:10px; padding:15px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${y.foto}" style="width:28px; height:28px; border-radius:50%;">
+              <strong style="color:#e50914; font-size:14px;">${y.ad}</strong>
+            </div>
+            ${silButonu}
+          </div>
+          <p style="margin:0 0 12px 0; color:#e0e0e8; font-size:14px; line-height:1.5;">${y.metin}</p>
+          <div style="display:flex; gap:12px;">
+            <button onclick="tepkiVer('${d.id}', 'like')" style="background:#24242e; color:#ccc; border:1px solid #333; border-radius:6px; padding:4px 12px; cursor:pointer; font-size:12px;">👍 ${y.like || 0}</button>
+            <button onclick="tepkiVer('${d.id}', 'dislike')" style="background:#24242e; color:#ccc; border:1px solid #333; border-radius:6px; padding:4px 12px; cursor:pointer; font-size:12px;">👎 ${y.dislike || 0}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  });
+</script>
 </div>
 <script>
   const videoBase = 'https://' + 'ok.ru' + '/videoembed/';
