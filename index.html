@@ -95,7 +95,7 @@
 
       <div class="controls-bar" id="bolumListesi">
         <span style="color:#888; margin-right:10px; font-weight:bold;">Bölümler:</span>
-        <button class="ep-btn active" onclick="bolumOynat('17200948710091', 'Daha 17 - 1. Sezon 1. Bölüm', 'Aras, ailesini daha çok küçükken bir trafik kazasında kaybetmiş, yetiştirme yurdunda büyümüş bir gençtir. Kazadan sağ çıktığını ve bir aileye evlatlık verildiğini öğrendiği kardeşini yıllardır arayan Aras, kardeşinin nerede olduğuna dair isimsiz bir haber alır ve Bodrum\'a doğru yola çıkar. Oraya vardığında, Bodrum\'un en güçlü ailesi Akkayalar\'la yolu kesişecektir. Akkayaların sahibi olduğu Bodrum Eğitim Vakfı Lisesi\'ne kaydı yapılan Aras, kardeşini bulma yolunda büyük sınavlardan geçecek; bu yolun daha en başında düşmanlıkların yanı sıra kalıcı dostluklar da edinecektir. Ancak kardeşine ulaşmasının o kadar kolay olmayacağını çok geçmeden acı bir şekilde anlayacaktır.', this)">1. Bölüm</button>
+              <div id="bolumButonlari" style="display:flex; gap:10px; flex-wrap:wrap;"></div>
       </div>
 
       <div class="info-section">
@@ -276,30 +276,45 @@
     }).join('');
   });
 </script>
-
 <script>
-  const videoBase = 'https://' + 'ok.ru' + '/videoembed/';
+  const bolumler = [
+    {
+      ad: "1. Bölüm",
+      baslik: "Daha 17 - 1. Sezon 1. Bölüm",
+      videoId: "v7h9l44",
+      ozet: "Aras, ailesini daha çok küçükken bir trafik kazasında kaybetmiş, yetiştirme yurdunda büyümüş bir gençtir. Kazadan sağ çıktığını ve bir aileye evlatlık verildiğini öğrendiği kardeşini yıllardır arayan Aras'ın yolu bu seçkin lisede bambaşka hayatlarla kesişir."
+    }
+  ];
 
-  function anaSayfaAc() {
-    document.getElementById('homeSection').style.display = 'block';
-    document.getElementById('watchSection').style.display = 'none';
-    document.getElementById('videoPlayer').src = '';
+  const butonAlani = document.getElementById('bolumButonlari');
+  bolumler.forEach((b, index) => {
+    const btn = document.createElement('button');
+    btn.className = 'ep-btn' + (index === 0 ? ' active' : '');
+    btn.innerText = b.ad;
+    btn.onclick = () => bolumSec(index);
+    butonAlani.appendChild(btn);
+  });
+
+  function bolumSec(index) {
+    const b = bolumler[index];
+        document.getElementById('videoPlayer').src = "https://" + "rumble" + ".com/embed/" + b.videoId + "/?pub=4r5mc4";
+    document.getElementById('bolumBaslik').innerText = b.baslik;
+    document.getElementById('bolumOzet').innerText = b.ozet;
+    document.querySelectorAll('.ep-btn').forEach((btn, i) => btn.classList.toggle('active', i === index));
   }
 
   function izlemeAc() {
     document.getElementById('homeSection').style.display = 'none';
     document.getElementById('watchSection').style.display = 'block';
-    document.getElementById('videoPlayer').src = videoBase + '17200948710091';
+    bolumSec(0);
     window.scrollTo(0, 0);
   }
 
-  function bolumOynat(videoId, baslik, ozet, buton) {
-    document.getElementById('videoPlayer').src = videoBase + videoId;
-    document.getElementById('bolumBaslik').innerText = baslik;
-    document.getElementById('bolumOzet').innerText = ozet;
-    let butonlar = document.querySelectorAll('.ep-btn');
-    butonlar.forEach(b => b.classList.remove('active'));
-    buton.classList.add('active');
+  function anaSayfaAc() {
+    document.getElementById('watchSection').style.display = 'none';
+    document.getElementById('homeSection').style.display = 'block';
+    document.getElementById('videoPlayer').src = "";
+    window.scrollTo(0, 0);
   }
 </script>
 
