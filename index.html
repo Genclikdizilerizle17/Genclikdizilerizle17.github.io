@@ -309,17 +309,14 @@
     btn.onclick = () => bolumSec(index);
     butonAlani.appendChild(btn);
   });
-  !function(r,u,m,b,l,e){r._Rumble=b,r[b]||(r[b]=function(){(r[b]._=r[b]._||[]).push(arguments);if(r[b]._.length==1){l=u.createElement(m),e=u.getElementsByTagName(m)[0],l.async=1,l.src="https://" + "rumble" + ".com/embedJS/u4r5mc4"+(arguments[1].video?'.'+arguments[1].video:'')+"/?url="+encodeURIComponent(location.href)+"&args="+encodeURIComponent(JSON.stringify([].slice.apply(arguments))),e.parentNode.insertBefore(l,e)}})}(window, document, "script", "Rumble");
-
-  function bolumSec(index) {
+    function bolumSec(index) {
     const b = bolumler[index];
-    const eskiPlayer = document.getElementById('videoPlayer');
-    const kutu = document.getElementById('rumbleKutu') || (eskiPlayer ? eskiPlayer.parentElement : null);
+    const kutu = document.getElementById('rumbleKutu') || (document.getElementById('videoPlayer') ? document.getElementById('videoPlayer').parentElement : null);
+    const embedSrc = b.url ? b.url : ("https://" + "rumble" + ".com/embed/" + b.videoId + "/?pub=4r5mc4&autoplay=1&rel=0");
     if (kutu) {
       kutu.id = 'rumbleKutu';
-      kutu.innerHTML = '<div id="rumble_' + b.videoId + '" style="width:100%;height:100%;"></div>';
+      kutu.innerHTML = '<iframe id="videoPlayer" src="' + embedSrc + '" style="width:100%;height:100%;border:0;" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>';
     }
-    Rumble("play", {"video": b.videoId, "div": "rumble_" + b.videoId, "autoplay": 2});
     document.getElementById('bolumBaslik').innerText = b.baslik;
     document.getElementById('bolumOzet').innerText = b.ozet;
     document.querySelectorAll('.ep-btn').forEach((btn, i) => btn.classList.toggle('active', i === index));
@@ -340,7 +337,5 @@
     window.scrollTo(0, 0);
   }
 </script>
-
-
 </body>
 </html>
