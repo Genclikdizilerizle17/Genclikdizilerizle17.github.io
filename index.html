@@ -309,7 +309,7 @@
 
   function bolumSec(index) {
     const b = bolumler[index];
-        document.getElementById('videoPlayer').src = "https://" + "rumble" + ".com/embed/" + b.videoId + "/?pub=4r5mc4";
+           document.getElementById('videoPlayer').src = "https://" + "rumble" + ".com/embed/" + b.videoId + "/?pub=4r5mc4&autoplay=1";
     document.getElementById('bolumBaslik').innerText = b.baslik;
     document.getElementById('bolumOzet').innerText = b.ozet;
     document.querySelectorAll('.ep-btn').forEach((btn, i) => btn.classList.toggle('active', i === index));
