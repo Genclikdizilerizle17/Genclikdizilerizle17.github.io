@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+   <link rel="preconnect" href="https://rumble.com">
+  <link rel="preconnect" href="https://rumble.cloud">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gençlik Dizileri TV - Orijinal Dizi & Film Platformu</title>
@@ -294,7 +296,8 @@
       ad: "3. Bölüm",
       baslik: "Daha 17 - 1. Sezon 3. Bölüm",
       videoId: "v7ig6mq",
-      ozet: "Kardeşine ulaşmaya her zamankinden daha fazla yaklaşan Aras, Akkaya Ailesi'nin ördüğü duvarları aşmak için tehlikeli bir hamle yapar. Hakan'ın gerçekleri gizlemek adına attığı adımlar okuldaki dengeleri altüst ederken, Teoman ile Aras arasındaki gerilim tüm öğrencilerin gözü önünde yeni bir krize dönüşür."
+           ozet: "Aras kardeşine kavuşmak için gittiği adreste karşısında Teoman’ı bulmuştur. Teoman Aras’ın geçmişine dair onu şaşırtacak bilgilere sahiptir. Aras ve Teoman arasında yoğun duygusal anlar yaşanacak, yaşananlar ikisinde de iz bırakacaktır. Diğer yandan Aras Bodrum’da kaçak konumdadır. Buradan gitmeden önce kendisine mesajları atıp kardeşini vereceğini söyleyen adama ulaşması gerekmektedir. Adama ulaşamadığı gibi Bodrum’da alanı ve zamanı daralır. Aras’ın orada kalabilmesi için Leyla ailesine karşı bir kumar oynayacaktır. Ancak bu kumar sonunda Leyla’nın bir bedel ödemesini gerektirecektir. Teoman ise Aras’ın kardeşini ondan önce bulmaya kararlıdır. Aras’ın kardeşine dair bulduğu bir iz onu Aras’la bir kere daha karşı karşıya getirecektir. Ancak bu defa karşı karşıya geldiklerinde Teoman’ın da kulaklarında geçmişin kayıp sesleri dolaşmaya başlayacaktır."
+     
     }
   ];
 
@@ -306,10 +309,17 @@
     btn.onclick = () => bolumSec(index);
     butonAlani.appendChild(btn);
   });
+  !function(r,u,m,b,l,e){r._Rumble=b,r[b]||(r[b]=function(){(r[b]._=r[b]._||[]).push(arguments);if(r[b]._.length==1){l=u.createElement(m),e=u.getElementsByTagName(m)[0],l.async=1,l.src="https://" + "rumble" + ".com/embedJS/u4r5mc4"+(arguments[1].video?'.'+arguments[1].video:'')+"/?url="+encodeURIComponent(location.href)+"&args="+encodeURIComponent(JSON.stringify([].slice.apply(arguments))),e.parentNode.insertBefore(l,e)}})}(window, document, "script", "Rumble");
 
   function bolumSec(index) {
     const b = bolumler[index];
-           document.getElementById('videoPlayer').src = "https://" + "rumble" + ".com/embed/" + b.videoId + "/?pub=4r5mc4&autoplay=1";
+    const eskiPlayer = document.getElementById('videoPlayer');
+    const kutu = document.getElementById('rumbleKutu') || (eskiPlayer ? eskiPlayer.parentElement : null);
+    if (kutu) {
+      kutu.id = 'rumbleKutu';
+      kutu.innerHTML = '<div id="rumble_' + b.videoId + '" style="width:100%;height:100%;"></div>';
+    }
+    Rumble("play", {"video": b.videoId, "div": "rumble_" + b.videoId, "autoplay": 2});
     document.getElementById('bolumBaslik').innerText = b.baslik;
     document.getElementById('bolumOzet').innerText = b.ozet;
     document.querySelectorAll('.ep-btn').forEach((btn, i) => btn.classList.toggle('active', i === index));
@@ -325,10 +335,12 @@
   function anaSayfaAc() {
     document.getElementById('watchSection').style.display = 'none';
     document.getElementById('homeSection').style.display = 'block';
-    document.getElementById('videoPlayer').src = "";
+    const kutu = document.getElementById('rumbleKutu');
+    if (kutu) kutu.innerHTML = '';
     window.scrollTo(0, 0);
   }
 </script>
+
 
 </body>
 </html>
